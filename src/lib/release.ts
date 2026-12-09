@@ -20,7 +20,8 @@ export function appDownloads(version: string | null) {
     version ? `${releasesUrl}/download/v${version}/Vizier_${version}_${suffix}` : `${releasesUrl}/latest`;
   return {
     windows: file("x64-setup.exe"),
-    macos: file("universal.dmg"),
+    macos: file("aarch64.dmg"),
+    macosIntel: file("x64.dmg"),
     linuxX64: file("amd64.AppImage"),
     linuxArm64: file("aarch64.AppImage"),
   };

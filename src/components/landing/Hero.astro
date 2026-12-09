@@ -27,6 +27,7 @@ const downloads = appDownloads(await latestAppVersion());
           href="#install"
           data-windows={downloads.windows}
           data-macos={downloads.macos}
+          data-macos-intel={downloads.macosIntel}
           data-linux-x64={downloads.linuxX64}
           data-linux-arm64={downloads.linuxArm64}
         >
@@ -109,7 +110,16 @@ const downloads = appDownloads(await latestAppVersion());
     if (/Win/i.test(os)) {
       offer("Windows", links.windows, "Windows 10/11, x64");
     } else if (/Mac/i.test(os)) {
-      offer("macOS", links.macos, "macOS 11+, Apple Silicon and Intel");
+      // Apple silicon unless the browser says otherwise; Safari never does.
+      offer("macOS", links.macos, "macOS 12+, Apple silicon");
+      if (hint && hint.getHighEntropyValues) {
+        hint
+          .getHighEntropyValues(["architecture"])
+          .then((values) => {
+            if (values.architecture === "x86") offer("macOS", links.macosIntel, "macOS 12+, Intel");
+          })
+          .catch(() => {});
+      }
     } else if (/Linux|X11/i.test(os)) {
       const arm = () => offer("Linux", links.linuxArm64, "Linux arm64 AppImage");
       offer("Linux", links.linuxX64, "Linux x86_64 AppImage");
