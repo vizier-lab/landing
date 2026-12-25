@@ -73,7 +73,7 @@ h1 em { font-style: normal; color: #10b981; }
       <div class="mono">self-hosted · MIT</div>
     </div>
     <div>
-      <h1>A digital steward<br />for <em>Your Majesty.</em></h1>
+      <h1>Your own<br /><em>inner circle.</em></h1>
       <p class="sub">AI agents that remember who they are, and who you are. Hosted by you.</p>
     </div>
     <div class="bottom">

@@ -1,0 +1,24 @@
+---
+import { MARK } from "../../scenes/sigil.js";
+
+/** The Vizier mark, drawn in the page's ink so it follows the theme. */
+type Props = { size?: number };
+
+const { size = 26 } = Astro.props;
+const dots = MARK.flatMap((row: string, y: number) => [...row].map((on, x) => ({ x, y, on: on === "1" })));
+---
+
+<svg class="mark" viewBox="0 0 160 160" width={size} height={size} aria-hidden="true">
+  {dots.map(({ x, y, on }) => <circle class:list={{ on }} cx={x * 20 + 10} cy={y * 20 + 10} r={on ? 6.25 : 2.5} />)}
+</svg>
+
+<style>
+  .mark {
+    flex: none;
+    display: block;
+    fill: var(--vz-unlit);
+  }
+  .on {
+    fill: var(--vz-ink);
+  }
+</style>

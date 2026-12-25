@@ -1,0 +1,75 @@
+---
+import ServerCards from "../components/scene/ServerCards.astro";
+import InstallCommand from "../components/site/InstallCommand.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { installCommand, url } from "../lib/site";
+import "../styles/scene.css";
+import "../styles/screens.css";
+
+const methods = [
+  { label: "Script", command: installCommand },
+  // The image falls back to a published secret when it is given none, so the command makes one.
+  {
+    label: "Docker",
+    command:
+      "docker run -p 9999:9999 -v vizier-data:/data -e VIZIER_JWT_SECRET=$(openssl rand -hex 32) blinfoldking/vizier",
+  },
+  { label: "Cargo", command: "cargo install vizier" },
+];
+---
+
+<BaseLayout
+  scene
+  title="The Vizier server"
+  description="Keep your agents running for you, your team or your community: on Discord, Telegram, WhatsApp, the web or your own app."
+>
+  <ServerCards slot="view" />
+<section id="top"><div class="copy">
+ <h1>Always up.<br>Always in<br>character.</h1>
+ <p>The Vizier server keeps your agents running on a machine that stays on, for you, your team or your whole community.</p>
+ <div class="act"><InstallCommand /><a href={url("/app/")}>Or get the desktop app</a></div>
+</div></section>
+<section id="channels"><div class="copy">
+ <h2>They answer where you already&nbsp;talk.</h2>
+ <p>Give each agent its own Discord or Telegram bot, or link a WhatsApp number. Whichever door you knock on, it’s the same agent behind it.</p>
+ <p class="note"><a href={url("/docs/configuration/channels/")}>Set up a channel</a></p>
+</div></section>
+<section id="people"><div class="copy">
+ <h2>Share the agent, not your&nbsp;chats.</h2>
+ <p>Decide who can talk to an agent, who can follow its work, and who can help run it. Your web chats stay yours, even when the agent belongs to someone else.</p>
+</div></section>
+<section id="grow"><div class="copy">
+ <h2>One machine today. More when you need&nbsp;them.</h2>
+ <p>When it gets crowded, add workers and your agents spread out by themselves. If one stops, its agents pick up where they left off on another.</p>
+ <p class="note">Clusters are experimental. They need PostgreSQL and S3-compatible storage. <a href={url("/docs/fleet/guide/")}>Read the cluster guide</a></p>
+</div></section>
+<section id="api"><div class="copy">
+ <h2>Put your own app in front.</h2>
+ <p>Send one request and get an answer, or stream it as it’s written. REST, WebSocket and gRPC all reach the same agents.</p>
+ <p class="note"><a href={url("/docs/api-integration/rest-api/")}>Read the API docs</a></p>
+</div></section>
+<section id="get"><div class="copy">
+ <h2>Give them a place to&nbsp;live.</h2>
+ <p>One program with its database built in, on Linux, macOS, Docker or Kubernetes. Agents you made in the app can move in too.</p>
+ <div class="tabs" role="group" aria-label="Install with">
+ {methods.map(({ label, command }, i) => <button type="button" aria-pressed={i === 0} data-command={command}>{label}</button>)}
+ </div>
+ <div class="act"><InstallCommand /></div>
+ <p class="note"><a href={url("/docs/server/installation/")}>All the ways to install</a></p>
+ <div class="act"><a href={url("/app/")}>Just for you? Get the desktop app</a></div>
+</div></section>
+</BaseLayout>
+
+<script>
+  import "../scenes/server.js";
+
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".tabs button")];
+  const code = document.querySelector("#get .cmd code")!;
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      for (const other of tabs) other.setAttribute("aria-pressed", String(other === tab));
+      code.textContent = tab.dataset.command!;
+      code.scrollLeft = 0;
+    });
+  }
+</script>

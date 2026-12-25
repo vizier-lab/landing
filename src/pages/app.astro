@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { appDownloads, latestAppVersion } from "../lib/release";
+import { url } from "../lib/site";
+import "../styles/scene.css";
+import "../styles/screens.css";
+
+const files = appDownloads(await latestAppVersion());
+---
+
+<BaseLayout
+  scene
+  title="The Vizier desktop app"
+  description="Your agents on your own computer: they browse for you, build you apps, and follow you to your phone. For macOS, Windows and Linux."
+>
+<section id="top"><div class="copy">
+ <h1>Your circle, on your&nbsp;computer.</h1>
+ <p>The desktop app keeps your agents on your own machine. They can browse for you, build you the odd app when nothing else fits, and follow you to your phone.</p>
+ <div class="act"><a class="btn" id="dl" href="#get">Download the app</a><a href={url("/server/")}>Or run a server</a></div>
+</div></section>
+<section id="browser"><div class="copy">
+ <h2>It has a browser of its&nbsp;own.</h2>
+ <p>Let it look things up, fill in forms and fetch files while you watch. When a site wants a human, it hands you the wheel and waits.</p>
+ <p class="note">It never types your passwords. <a href={url("/docs/app/browser/")}>The agent’s browser</a></p>
+</div></section>
+<section id="apps"><div class="copy">
+ <h2>Missing an app? Ask for&nbsp;one.</h2>
+ <p>Say what you need and your agent builds it: a page, a database and a chat beside it for changes. It stays on your rail, and using it costs no tokens.</p>
+</div></section>
+<section id="remote"><div class="copy">
+ <h2>Leave the desk. Keep the&nbsp;chat.</h2>
+ <p>Turn on remote mode and pick up the conversation on your phone. Your agent still has the browser back on your computer.</p>
+ <p class="note">Your screen isn’t shared, and the app has to stay open. <a href={url("/docs/app/remote-mode/")}>Remote mode</a></p>
+</div></section>
+<section id="companion"><div class="copy">
+ <h2>It comes to you.</h2>
+ <p>Call your agent over whatever you’re working in. Share a window, ask your question, and it points to the answer or does the clicking for you.</p>
+ <p class="note">Still experimental. It sees nothing until you share it, and asks before it clicks or types. <a href={url("/docs/app/companion/")}>Companion mode</a></p>
+</div></section>
+<section id="get"><div class="copy">
+ <h2>Make yourself at home.</h2>
+ <p>Close the window and your agents keep working from the tray.</p>
+ <dl class="dl"><div data-os="mac"><dt>macOS</dt><dd>12+, Apple silicon</dd><a href={files.macos}>.dmg</a></div><div data-os="win"><dt>Windows</dt><dd>10 or 11, x64</dd><a href={files.windows}>.exe</a></div><div data-os="linux"><dt>Linux</dt><dd>AppImage</dd><span><a href={files.linuxX64}>x86_64</a> <a href={files.linuxArm64}>arm64</a></span></div></dl>
+ <p class="note">The macOS and Windows builds aren’t signed yet, so your system will ask you to confirm the first time. <a href={url("/docs/app/installation/")}>How to install</a></p>
+ <div class="act"><a href={url("/server/")}>Need them always up? Run a server</a></div>
+</div></section>
+</BaseLayout>
+
+<script>
+  import "../scenes/app.js";
+
+  // Name the reader's own system on the button and mark its row.
+  const agent = navigator.userAgent;
+  const os = /Mobile|Android/.test(agent) ? "" : /Windows/.test(agent) ? "win" : /Mac/.test(agent) ? "mac" : /Linux/.test(agent) ? "linux" : "";
+  const row = document.querySelector(`[data-os="${os}"]`);
+  if (row) {
+    row.classList.add("you");
+    document.getElementById("dl")!.textContent = `Download for ${row.querySelector("dt")!.textContent}`;
+  }
+</script>

@@ -1,0 +1,50 @@
+---
+/** Light or dark, kept under the key Starlight uses so the docs and the site agree. */
+---
+
+<button class="theme-toggle" type="button" aria-label="Switch between light and dark">
+  <svg viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+    <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"></path>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    width: 33px;
+    height: 33px;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--vz-text-muted);
+    cursor: pointer;
+    transition:
+      background 0.12s,
+      color 0.12s;
+  }
+  .theme-toggle:hover {
+    background: var(--vz-raised);
+    color: var(--vz-text);
+  }
+  svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".theme-toggle")) {
+    button.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("starlight-theme", next);
+      } catch {
+        // Private windows may refuse storage; the choice then lasts for this page.
+      }
+    });
+  }
+</script>

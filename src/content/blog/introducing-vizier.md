@@ -1,13 +1,13 @@
 ---
 title: Introducing Vizier
-description: A digital steward for Your Majesty — one self-hosted binary, many agents, and a memory that outlives the context window.
+description: Your own inner circle — one self-hosted binary, many agents, and a memory that outlives the context window.
 date: 2026-04-12
 updated: 2026-10-25
 author: Vizier Team
 tags: [announcement, introduction]
 ---
 
-> **A digital steward for Your Majesty.**\
+> **Your own inner circle.**\
 > AI agents that remember who they are, and who you are. Hosted by you.
 
 The name comes from the courts of Egypt and Persia: a vizier was the person a

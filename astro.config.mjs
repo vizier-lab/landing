@@ -1,9 +1,7 @@
 import { unified } from "@astrojs/markdown-remark";
 import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
-import tailwindcss from "@tailwindcss/vite";
 
 import { sidebar } from "./src/generated/docs-sidebar.mjs";
 import { rehypeBaseLinks } from "./src/lib/rehype-base-links.mjs";
@@ -21,13 +19,11 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Vizier",
-      description: "A digital steward for Your Majesty.",
+      description: "Your own inner circle.",
       favicon: "/favicon.svg",
       components: {
         SiteTitle: "./src/components/site/DocsSiteTitle.astro",
-        // Dark only: no stored or system theme, and no picker.
-        ThemeProvider: "./src/components/site/DocsNoTheme.astro",
-        ThemeSelect: "./src/components/site/DocsNoTheme.astro",
+        ThemeSelect: "./src/components/site/ThemeToggle.astro",
       },
       social: [
         {
@@ -59,27 +55,15 @@ export default defineConfig({
         },
       ],
     }),
-    react(),
     sitemap(),
   ],
   markdown: {
-    shikiConfig: { theme: "github-dark" },
+    shikiConfig: { themes: { light: "github-light", dark: "github-dark" } },
     processor: unified({
       rehypePlugins: [[rehypeBaseLinks, { base }]],
     }),
   },
   vite: {
-    plugins: [tailwindcss()],
-    resolve: {
-      dedupe: ["react", "react-dom", "motion"],
-    },
-    // The design package is linked from the vizier checkout and resolves its
-    // own React through lucide-react. Bundle both so `dedupe` above applies in
-    // dev as well: an externalised copy renders the server shell with one React
-    // and hydrates with another, which reads as "useContext of null".
-    ssr: {
-      noExternal: ["@vizier/design", "lucide-react"],
-    },
     server: {
       fs: { allow: [".."] },
     },

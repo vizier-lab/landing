@@ -1,0 +1,19 @@
+---
+import Face from "./Face.astro";
+
+const body = `{
+  "channel_id": "my-app",
+  "topic_id": "session-1",
+  "content": "What did we decide on Friday?"
+}`;
+---
+
+<div class="card" data-at="1.82-2.66"><div class="hd"><Face name="vesper" /><b>Share Vesper</b></div>
+<div class="r" data-at="1.92-"><u>I</u><div><b>Ines</b><span>Chats, and helps run its memory and tasks</span></div><em>Full</em></div>
+<div class="r" data-at="1.97-"><u>B</u><div><b>Bram</b><span>Chats, and can read its memory and tasks</span></div><em>Collaborator</em></div>
+<div class="r" data-at="2.02-"><u>N</u><div><b>Noor</b><span>Chats</span></div><em>Chat</em></div></div>
+<div class="card code" data-at="3.84-4.66"><pre><i>POST</i> /api/v1/agents/vesper/chat
+<i>authorization:</i> ApiKey vk_…
+
+{body}</pre><pre class="a" data-at="4.08-">"You picked the 08:10 train and
+ cut the swag budget."</pre></div>

@@ -4,8 +4,8 @@ The website at [www.vizier.rs](https://www.vizier.rs): landing page, blog and
 documentation.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build).
-The landing page and blog use React components and tokens from the
-[`design`](https://github.com/vizier-lab/vizier/tree/master/design) library (vizier's `design/`); the docs are the
+Every page uses the colour tokens and typefaces of the
+[`design`](https://github.com/vizier-lab/vizier/tree/master/design) library (vizier's `design/`), in light and dark; the docs are the
 contents of `vizier/docs/` rendered by Starlight.
 
 The site is a submodule of [vizier](https://github.com/vizier-lab/vizier). It is
@@ -119,7 +119,7 @@ dependencies, links them in, and builds with:
 |---|---|---|
 | `SITE_URL` | `configure-pages` output | Canonical URL and OG image origin |
 | `BASE_PATH` | `configure-pages` output | `/` on the custom domain, `/landing` on a project Pages URL |
-| `VIZIER_VERSION` | dispatch payload, manual input, or latest release | Version chip |
+| `VIZIER_VERSION` | dispatch payload, manual input, or latest release | Not shown at present |
 | `VIZIER_SOURCE` | workflow | Docs and design source |
 
 The same build works at `https://vizier-lab.github.io/landing/` and at
@@ -140,15 +140,16 @@ The same build works at `https://vizier-lab.github.io/landing/` and at
 - Blog posts: `src/content/blog/*.md`; frontmatter is validated in
   `src/content.config.ts`.
 - Pages: `src/pages/`.
-- Landing sections: `src/components/landing/`.
-- Design tokens and components: imported from `design/` as
-  `@vizier/design`, exactly as the WebUI does.
-- Landing screenshots: `src/assets/shots/`, captured from a throwaway Vizier
-  instance with demo data, dark theme only (the site is dark only). Replace them
-  when the WebUI changes.
-- Hero video: `public/media/vizier-demo.mp4`, with its poster (the end card) beside it.
-  Its sources (narration, raw takes, capture scripts and the HyperFrames edit) are kept
-  outside this repository as a kit with its own README.
+- Landing scenes: `src/scenes/`. `engine.js` projects and paints; `home.js`,
+  `app.js` and `server.js` each hold a camera path and a `draw(T, I, now)`, where
+  `T` is the section being read plus how far through it, `I` is seconds since the
+  page opened, and `now` drives what is alive. Add `?at=2.5` to a page to hold the
+  scene at one moment. With reduced motion a page shows one still per section (`hold`).
+- Interface on the screens: `src/components/scene/`, real HTML. `data-at="1.2-1.9"`
+  is on between those two moments. Update it when the WebUI changes its look.
+- Design tokens: imported from `design/` as `@vizier/design/tokens.css`.
+- Theme: `data-theme` on `<html>`, remembered under Starlight's own key so the docs
+  and the site agree.
 - `public/og.png` is generated from `scripts/make-og.mjs`.
 
 The site has no analytics, comments, or runtime API calls. Everything is static.

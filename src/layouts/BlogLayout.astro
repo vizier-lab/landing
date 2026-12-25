@@ -2,7 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { url } from "../lib/site";
+import { repoUrl, url } from "../lib/site";
+import "../styles/blog.css";
 
 type Props = {
   post: CollectionEntry<"blog">;
@@ -33,67 +34,18 @@ const updated =
     : null;
 ---
 
-<BaseLayout
-  title={`${post.data.title} — Vizier`}
-  description={post.data.description}
-  type="article"
->
-  <article class="post">
-    <div class="shell">
-      <header class="post__header">
-        <p class="mono-label">FROM THE COURT</p>
-        <h1>{post.data.title}</h1>
-        <p class="post__description">{post.data.description}</p>
-        <div class="post__meta">
-          <span>{date}</span>
-          {updated && <span>· updated {updated}</span>}
-          <span>· {post.data.author}</span>
-          <span>· {minutes} min read</span>
-          {post.data.tags.map((tag) => <span class="chip">{tag}</span>)}
-        </div>
-      </header>
-
-      <div class="post__body prose">
-        <slot />
-      </div>
-
-      <footer class="post__footer">
-        <span>{post.data.tags.map((tag) => `#${tag}`).join(" ")}</span>
-        <a
-          href={`https://github.com/vizier-lab/landing/edit/master/src/content/blog/${slug}.md`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Edit this post
-        </a>
-      </footer>
-
-      {(newer || older) && (
-        <nav class="post-nav" aria-label="More posts">
-          {newer ? (
-            <a href={url(`/blog/${newer.id.replace(/\.md$/, "")}/`)}>
-              <span>Newer</span>
-              {newer.data.title}
-            </a>
-          ) : (
-            <span></span>
-          )}
-          {older ? (
-            <a href={url(`/blog/${older.id.replace(/\.md$/, "")}/`)} style="text-align:right">
-              <span>Older</span>
-              {older.data.title}
-            </a>
-          ) : (
-            <span></span>
-          )}
-        </nav>
-      )}
-
-      <div style="max-width:52rem;margin:40px auto 0">
-        <a class="mono" style="font-size:11px;color:var(--vz-live-text)" href={url("/blog/")}>
-          ← All posts
-        </a>
-      </div>
-    </div>
+<BaseLayout title={`${post.data.title}: Vizier`} description={post.data.description} type="article">
+  <article class="column">
+    <h1>{post.data.title}</h1>
+    <p class="lede">{post.data.description}</p>
+    <p class="meta">
+      {[date, updated && `updated ${updated}`, post.data.author, `${minutes} min read`].filter(Boolean).join(" · ")}
+    </p>
+    <div class="prose"><slot /></div>
+    <nav class="post-nav" aria-label="More posts">
+      {newer && <a href={url(`/blog/${newer.id}/`)}><span>Newer</span>{newer.data.title}</a>}
+      {older && <a href={url(`/blog/${older.id}/`)}><span>Older</span>{older.data.title}</a>}
+      <a href={`${repoUrl.replace(/vizier$/, "landing")}/edit/master/src/content/blog/${slug}.md`}><span>Found a mistake?</span>Edit this post</a>
+    </nav>
   </article>
 </BaseLayout>

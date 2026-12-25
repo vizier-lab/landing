@@ -8,11 +8,6 @@ export function url(path: string): string {
   return `${basePath}${clean}`;
 }
 
-/** The production version, set by the deploy workflow from the release tag. */
-export const version = process.env.VIZIER_VERSION || "latest";
-
-export const versionLabel = version === "latest" ? version : `v${version.replace(/^v/, "")}`;
-
 export const repoUrl = "https://github.com/vizier-lab/vizier";
 export const releasesUrl = `${repoUrl}/releases`;
 export const issuesUrl = `${repoUrl}/issues`;

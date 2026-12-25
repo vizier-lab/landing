@@ -4,11 +4,11 @@
 
 /* -------------------------------------------------------------------------
    Map Starlight onto the Vizier design tokens.
-   The site is dark only: the docs render under :root[data-theme="dark"] too,
-   on the same tokens, with no second palette.
+   The tokens change with data-theme, so one mapping serves both themes.
    ---------------------------------------------------------------------- */
 
 :root,
+:root[data-theme="light"],
 :root[data-theme="dark"] {
   --sl-font: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --sl-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -18,9 +18,9 @@
   --sl-color-white: var(--vz-text);
   --sl-color-black: var(--vz-ground);
 
-  --sl-color-bg: var(--vz-ground);
-  --sl-color-bg-nav: var(--vz-ground);
-  --sl-color-bg-sidebar: var(--vz-sidebar);
+  --sl-color-bg: var(--vz-panel);
+  --sl-color-bg-nav: var(--vz-shell);
+  --sl-color-bg-sidebar: var(--vz-shell);
   --sl-color-bg-inline-code: var(--vz-surface);
   --sl-color-bg-accent: var(--vz-surface);
   --sl-color-bg-badge: var(--vz-surface);

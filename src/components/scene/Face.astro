@@ -1,0 +1,27 @@
+---
+import { sigil, signal } from "../../scenes/sigil.js";
+
+/** An agent's face, by the rule Vizier uses, so a name looks here as it does in the app. */
+type Props = { name: string; class?: string; "data-at"?: string };
+
+const { name, class: className, "data-at": at } = Astro.props;
+const face: number[][] = sigil(name);
+const lit = signal(face);
+---
+
+<i class:list={["face", className]} data-at={at}>
+  <svg viewBox="0 0 32 32">
+    {
+      face.flatMap((row, j) =>
+        row.map((on, m) => (
+          <circle
+            cx={m * 4 + 2}
+            cy={j * 4 + 2}
+            r={on ? 1.45 : 0.45}
+            class={on ? (lit === j * 8 + m ? "sg" : "l") : "u"}
+          />
+        )),
+      )
+    }
+  </svg>
+</i>

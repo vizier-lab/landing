@@ -1,23 +1,64 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Evidence from "../components/landing/Evidence.astro";
-import FeatureGrid from "../components/landing/FeatureGrid.astro";
-import Hero from "../components/landing/Hero.astro";
-import Pillars from "../components/landing/Pillars.astro";
-import Providers from "../components/landing/Providers.astro";
-import QuickStart from "../components/landing/QuickStart.astro";
-import Teasers from "../components/landing/Teasers.astro";
+import { latestAppVersion } from "../lib/release";
+import { releasesUrl, repoUrl, url } from "../lib/site";
+import "../styles/scene.css";
+
+const version = await latestAppVersion();
+const [post] = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 ---
 
 <BaseLayout
-  title="Vizier — A digital steward for Your Majesty."
-  description="Self-hosted AI agents with a persistent identity and a memory you can read. One binary, many agents, on the WebUI, Discord and Telegram."
+  scene
+  title="Vizier: Your own inner circle."
+  description="An open-source engine for AI agents that remember who they are, and who you are. Run it on your laptop, scale it to a cluster, or build it into your own product."
 >
-  <Hero />
-  <Pillars />
-  <Evidence />
-  <FeatureGrid />
-  <Providers />
-  <QuickStart />
-  <Teasers />
+<section id="top"><div class="copy">
+ <h1>Your <span class="own">own</span> inner&nbsp;circle.</h1>
+ <p>Vizier is an open-source engine for AI agents that remember who they are, and who you are. Run it on your laptop, scale it to a cluster, or build it into your own product.</p>
+ <div class="act"><a class="btn" href={url("/app/")}>Get the app</a><a class="btn quiet" href={url("/server/")}>Run a server</a></div>
+</div></section>
+<section id="anatomy"><div class="copy">
+ <h2>An agent is someone, not a widget.</h2>
+ <p>Each one has a Core that says who it is, and a memory that’s all about you. It looks back on your conversations, keeps what matters, and turns up knowing you a little better.</p>
+ <ul class="sr-only"><li>Core: who it is</li><li>Memory: never starts from zero</li><li>Skills: gets good at your work</li><li>Tools: web, shell, MCP servers</li><li>Model: any provider, or a local one</li></ul>
+</div></section>
+<section id="pack"><div class="copy">
+ <h2>Pack it up.<br>Take it anywhere.</h2>
+ <p>Export an agent as a single file, with what it remembers and what it’s connected to. Your keys and secrets stay behind.</p>
+ <span class="cmd plain"><code>vizier agent export vesper --parts memories,journal</code></span>
+</div></section>
+<section id="device"><div class="copy">
+ <h2>At home on your laptop.</h2>
+ <p>One program, with its database built in. There’s nothing else to install or keep running.</p>
+</div></section>
+<section id="cluster"><div class="copy">
+ <h2>Unfazed in a cluster.</h2>
+ <p>Add machines and your agents spread out across them. When one stops, its agents move to another and pick up the turn they were on.</p>
+ <p class="note">Clusters are experimental. They share PostgreSQL and S3-compatible storage. <a href={url("/docs/fleet/guide/")}>Read the cluster guide</a></p>
+</div></section>
+<section id="platforms"><div class="copy">
+ <h2>Use ours, or build your own.</h2>
+ <p>Open the desktop app, run the server edition, or put the engine inside something you’re making, over REST, gRPC, WebSocket or as a Rust crate. The same agent fits all three.</p>
+ <div class="act"><a href={url("/app/")}>The app</a><a href={url("/server/")}>The server</a><a href={url("/docs/")}>The API</a></div>
+</div></section>
+<section id="start"><div class="copy">
+ <h2>Start your circle.</h2>
+ <div class="act"><a class="btn" href={url("/app/")}>Get the app</a><a class="btn quiet" href={url("/server/")}>Run a server</a></div>
+ <dl>
+ <div class="wide"><dt>Runs on</dt><dd>macOS, Linux, Windows</dd></div>
+ <div><dt>Thinks with</dt><dd><a href={url("/docs/configuration/providers/")}>The provider you pick</a></dd></div>
+ <div class="wide"><dt>Hosted by</dt><dd>You</dd></div>
+ <div><dt>Source</dt><dd><a href={repoUrl}>GitHub, MIT license</a></dd></div>
+ {version && <div><dt>Latest release</dt><dd><a href={`${releasesUrl}/tag/v${version}`}>v{version}</a></dd></div>}
+ {post && <div><dt>From the blog</dt><dd><a href={url(`/blog/${post.id}/`)}>{post.data.title}</a></dd></div>}
+ </dl>
+</div></section>
 </BaseLayout>
+
+<script>
+  import "../scenes/home.js";
+</script>

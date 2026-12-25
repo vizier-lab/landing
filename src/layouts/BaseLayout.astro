@@ -10,15 +10,17 @@ type Props = {
   image?: string;
   type?: "website" | "article";
   noindex?: boolean;
+  /** A landing page: a pinned scene behind the copy, and no footer. */
+  scene?: boolean;
 };
 
-const { title, description, image, type = "website", noindex = false } = Astro.props;
+const { title, description, image, type = "website", noindex = false, scene = false } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
 const ogImage = image ?? (Astro.site ? new URL(url("/og.png"), Astro.site) : undefined);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class={scene ? "scene" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,7 +28,17 @@ const ogImage = image ?? (Astro.site ? new URL(url("/og.png"), Astro.site) : und
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
-    <meta name="color-scheme" content="dark" />
+    <script is:inline>
+      // Before the first paint, and by the same rule and key as the docs.
+      (() => {
+        let kept;
+        try {
+          kept = localStorage.getItem("starlight-theme");
+        } catch {}
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = kept === "dark" || kept === "light" ? kept : dark ? "dark" : "light";
+      })();
+    </script>
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex" />}
 
@@ -48,31 +60,25 @@ const ogImage = image ?? (Astro.site ? new URL(url("/og.png"), Astro.site) : und
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader />
-    <main id="main">
-      <slot />
-    </main>
-    <SiteFooter />
-
-    <script is:inline>
-      (() => {
-        const buttons = document.querySelectorAll("[data-copy-target]");
-        for (const button of buttons) {
-          button.addEventListener("click", async () => {
-            const target = document.getElementById(button.dataset.copyTarget);
-            if (!target) return;
-            try {
-              await navigator.clipboard.writeText(target.textContent || "");
-              const previous = button.textContent;
-              button.textContent = "Copied";
-              setTimeout(() => {
-                button.textContent = previous;
-              }, 1600);
-            } catch {
-              button.textContent = "Select";
-            }
-          });
-        }
-      })();
-    </script>
+    {
+      scene ? (
+        <>
+          <div id="view" aria-hidden="true">
+            <canvas id="c" />
+            <slot name="view" />
+          </div>
+          <main id="main">
+            <slot />
+          </main>
+        </>
+      ) : (
+        <div class="sheet">
+          <main id="main">
+            <slot />
+          </main>
+          <SiteFooter />
+        </div>
+      )
+    }
   </body>
 </html>
