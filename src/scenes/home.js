@@ -46,7 +46,9 @@ const R = 205,
   };
 // The closing picture sees the circle from lower down, where the same sizes would cover one another. There
 // everything is smaller, and the ring is turned so the king stands between two agents.
-const SMALL = 0.66,
+// In the opening one they are just small enough that none covers the next, at any tilt the pointer gives it.
+const OPEN = 0.8,
+  SMALL = 0.66,
   TURN = -12.5;
 const LAPS = add(LAP, 0, 38);
 const WY = [-185, 0, 185],
@@ -58,7 +60,7 @@ const tri = (k) => {
 };
 const CLUV = add(CLU, 30, 0);
 const CAM = [
-  [0, RING, 24, 45, 28, 585, 520],
+  [0, RING, 24, 45, 28, 565, 505],
   [0.42, RING, 24, 40, 32, 600, 520],
   [0.8, seat(0), 78, 30, 33, 330, 350],
   [1, seat(0), 84, 30, 35, 330, 350],
@@ -165,7 +167,7 @@ function ring(T, I, now, final) {
     a = Math.max(1 - gone, final);
   if (a <= 0) return;
   const turn = final > 0 ? TURN : 0,
-    size = final > 0 ? SMALL : 0.98;
+    size = final > 0 ? SMALL : OPEN;
   const pulse = still.matches ? -1 : (now * 0.42) % N,
     who = Math.floor(pulse),
     f = pulse - who,
@@ -192,15 +194,10 @@ function ring(T, I, now, final) {
     }
     g.globalAlpha = 1;
   });
-  king(
-    out(seg(I, 0.3, 1.4)),
-    seg(I, 2.1, 2.7) * (1 - S(T, 0.12, 0.4)) * (1 - final),
-    a,
-    final > 0 ? 0.8 : 1.2,
-  );
+  king(out(seg(I, 0.3, 1.4)), seg(I, 2.1, 2.7) * (1 - S(T, 0.12, 0.4)) * (1 - final), a, final > 0 ? 0.8 : 1);
   // the gap between two neighbours, called out as on a drawing
   const more = seg(I, 2.4, 3) * (1 - S(T, 0.12, 0.4));
-  if (more > 0)
+  if (more > 0 && !(cam.narrow && innerHeight < 720))
     put(0, 1, () => {
       const on = (deg, r) => P(Math.cos(deg * D) * r, Math.sin(deg * D) * r),
         q = on(67.5, R + 84);
@@ -223,7 +220,7 @@ function ring(T, I, now, final) {
   if (T > 2.6 && !final)
     put(0, 1, () => {
       g.globalAlpha = a;
-      socket(seat(0), 0, 0.98, 1);
+      socket(seat(0), 0, OPEN, 1);
       g.globalAlpha = 1;
     });
 }
@@ -388,7 +385,7 @@ function vesper(T, I, now) {
   ];
   let pos = seat(0),
     z = 0,
-    k = 0.98,
+    k = lerp(OPEN, 0.98, S(T, 0.42, 0.8)),
     fly = 0;
   for (const [a, b, p0, z0, k0, p1, z1, k1] of legs) {
     if (T < a) break;
@@ -432,9 +429,10 @@ function vesper(T, I, now) {
   const nm = seg(I, 2.4, 3) * (1 - S(T, 0.12, 0.4));
   if (nm > 0 && !cam.narrow)
     put(6, 1, () => {
-      const rim = foot(...pos, 98, 98, 19.6, true).map((q) => P(q[0], q[1], 49)),
+      const rim = foot(...pos, 100 * k, 100 * k, 20 * k, true).map((q) => P(q[0], q[1], 50 * k)),
         q = rim.reduce((m, r) => (r[0] > m[0] ? r : m));
-      leader(q, 16, -24, 16, "Vesper", "live", nm, false, true);
+      // no room for the name beside it on a small window
+      if (q[0] + 84 < innerWidth - 24) leader(q, 16, -24, 16, "Vesper", "live", nm, false, true);
     });
 }
 function names(a) {

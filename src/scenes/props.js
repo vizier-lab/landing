@@ -350,7 +350,10 @@ function unit(c, z, o = {}) {
     if (mark > 0)
       MARK.forEach((row, j) =>
         [...row].forEach((ch, m) => {
-          const q = P(c[0] + (m - 3.5) * 10 * k, c[1] + (j - 3.5) * 10 * k, z + UNIT * k),
+          // turned to the reader whichever way the unit faces: a slanted V stops looking like one
+          const u = (m - 3.5) * 10 * k,
+            v = (j - 3.5) * 11.5 * k,
+            q = P(c[0] + u * cam.c + v * cam.n, c[1] - u * cam.n + v * cam.c, z + UNIT * k),
             r = (ch === "1" ? 3.5 : 1) * k * cam.s;
           g.globalAlpha = a * mark * seg(p, 0.7, 1);
           g.fillStyle = ch === "1" ? INK : FAINT;
