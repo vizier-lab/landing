@@ -68,7 +68,13 @@ jobs:
       - name: Install site dependencies
         env:
           VIZIER_SOURCE: .vizier-source
-        run: npm ci --no-audit --no-fund
+        # design/ comes from vizier, so a dependency added there is not in this lockfile until someone
+        # updates it. That must not stop a deploy: install what is locked and resolve only the rest.
+        run: |
+          npm ci --no-audit --no-fund || {
+            echo "::warning::package-lock.json is behind vizier's design/package.json; run npm install and commit it"
+            npm install --no-save --no-audit --no-fund
+          }
 
       - name: Configure Pages
         id: pages
